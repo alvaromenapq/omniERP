@@ -1,0 +1,74 @@
+<div class="container">
+  <div class="actions">
+    <button class="btn-secondary" (click)="goBack()">← Volver a la lista</button>
+  </div>
+
+  <h1>Editar Pedido</h1>
+
+  @if (catalogsService.isLoading()) {
+    <p class="loading">Cargando catálogos, esto puede tardar unos segundos...</p>
+  } @else {
+    @if (ordersService.currentOrder(); as order) {
+
+      @if (successMessage()) {
+        <div class="alert-success" style="margin-bottom: 1rem;">
+          {{ successMessage() }}
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <div>
+        <label for="customerName">Cliente</label>
+        <input id="customerName" formControlName="customerName" type="text" />
+      </div>
+
+      <div>
+        <label for="deliveryAddress">Dirección de entrega</label>
+        <input id="deliveryAddress" formControlName="deliveryAddress" type="text" />
+      </div>
+
+      <div>
+        <label for="status">Estado</label>
+        <select id="status" formControlName="status">
+          @for (item of catalogsService.catalogs()['order-statuses']; track item.id) {
+            <option [value]="item.id">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="shippingMethod">Método de envío</label>
+        <select id="shippingMethod" formControlName="shippingMethod">
+          @for (item of catalogsService.catalogs()['shipping-methods']; track item.id) {
+            <option [value]="item.id">{{ item.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label for="internalComment">Comentario interno</label>
+        <textarea id="internalComment" formControlName="internalComment"></textarea>
+      </div>
+
+      <p class="meta">Versión: {{ order.version }} · Última actualización: {{ order.updatedAt | slice: 0 : 19 }}</p>
+
+      <div class="actions">
+        <button type="submit" [disabled]="form.invalid || ordersService.isLoading()">
+          {{ ordersService.isLoading() ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+
+    </form>
+    }
+  }
+
+  @if (showConflictDialog() && ordersService.conflictData(); as conflictOrder) {
+    <app-conflict-dialog
+      [currentData]="conflictOrder"
+      [conflictInfo]="ordersService.conflictInfo()"
+      (mergeAndSave)="onMergeAndSave($event)"
+      (dismiss)="onDismissConflict()"
+    />
+  }
+</div>

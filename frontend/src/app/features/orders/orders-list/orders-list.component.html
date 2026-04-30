@@ -1,0 +1,42 @@
+<div class="container">
+  <h1>Pedidos</h1>
+
+  @if (ordersService.isLoading()) {
+    <p class="loading">Cargando pedidos...</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th>Cliente</th>
+          <th>Dirección de entrega</th>
+          <th>Estado</th>
+          <th>Versión</th>
+          <th>Última actualización</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (order of ordersService.orders(); track order.id) {
+          <tr>
+            <td>{{ order.customerName }}</td>
+            <td>{{ order.deliveryAddress }}</td>
+            <td>{{ order.status }}</td>
+            <td>{{ order.version }}</td>
+            <td>{{ order.updatedAt | slice: 0 : 19 }}</td>
+            <td>
+              <button class="btn-link" (click)="navigateToEdit(order.id)">
+                Editar
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" style="text-align: center; color: #888;">
+              No hay pedidos disponibles.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

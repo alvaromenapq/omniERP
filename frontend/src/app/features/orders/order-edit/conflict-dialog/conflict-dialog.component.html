@@ -1,0 +1,64 @@
+<dialog #dialogElement>
+  <h2>⚠️ Conflicto de edición</h2>
+  <p>
+    Este pedido fue modificado por otro agente mientras lo editabas.
+    <strong>Elige por cada campo qué versión quieres guardar:</strong>
+  </p>
+
+  <div class="conflict-fields">
+    @for (field of getConflictedFields(); track field) {
+      @if (conflictInfo?.fieldConflicts?.[field]; as conflict) {
+        <div class="field-conflict">
+          <div class="field-header">
+            <h4>{{ field === 'customerName' ? 'Cliente' : field === 'deliveryAddress' ? 'Dirección' : field === 'internalComment' ? 'Comentario' : field }}</h4>
+          </div>
+
+          <div class="field-comparison">
+            <!-- Original -->
+            <div class="version original">
+              <div class="version-label">Inicial</div>
+              <div class="version-value">{{ conflict.original || '—' }}</div>
+            </div>
+
+            <!-- Mis cambios -->
+            <div class="version yours" [class.selected]="selections()[field] === 'yours'">
+              <input
+                type="radio"
+                [id]="'your-' + field"
+                name="field-{{ field }}"
+                value="yours"
+                [checked]="selections()[field] === 'yours'"
+                (change)="selectVersion(field, 'yours')"
+              />
+              <label [for]="'your-' + field" class="version-label">Tus cambios</label>
+              <div class="version-value">{{ conflict.yourChange }}</div>
+            </div>
+
+            <!-- Cambios del servidor -->
+            <div class="version server" [class.selected]="selections()[field] === 'server'">
+              <input
+                type="radio"
+                [id]="'server-' + field"
+                name="field-{{ field }}"
+                value="server"
+                [checked]="selections()[field] === 'server'"
+                (change)="selectVersion(field, 'server')"
+              />
+              <label [for]="'server-' + field" class="version-label">Cambios del otro agente</label>
+              <div class="version-value">{{ conflict.serverChange }}</div>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="dialog-actions">
+    <button class="btn-secondary" (click)="dismiss.emit()">
+      Cancelar
+    </button>
+    <button class="btn-primary" (click)="onSave()">
+      Guardar con mis selecciones
+    </button>
+  </div>
+</dialog>

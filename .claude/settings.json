@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/c/Users/alvaro.mena/Documents/prueba_tecnica/frontend/**)",
+      "Read(//c/Users/alvaro.mena/Documents/**)"
+    ]
+  }
+}
